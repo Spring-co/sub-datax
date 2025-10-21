@@ -132,6 +132,10 @@
         <module>gaussdbreader</module>
         <module>gaussdbwriter</module>
         <module>datax-example</module>
+        <module>dmreader</module>
+        <module>dmwriter</module>
+        <module>minioreader</module>
+        <module>miniowriter</module>
 
     </modules>
 

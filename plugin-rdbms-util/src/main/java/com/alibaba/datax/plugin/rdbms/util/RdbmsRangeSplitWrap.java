@@ -21,6 +21,14 @@ public final class RdbmsRangeSplitWrap {
         return RdbmsRangeSplitWrap.wrapRange(tempResult, columnName);
     }
 
+    /**
+     * long切分和封装
+     * @param left
+     * @param right
+     * @param expectSliceNumber
+     * @param columnName
+     * @return
+     */
     public static List<String> splitAndWrap(BigInteger left, BigInteger right, int expectSliceNumber, String columnName) {
         BigInteger[] tempResult = RangeSplitUtil.doBigIntegerSplit(left, right, expectSliceNumber);
         return RdbmsRangeSplitWrap.wrapRange(tempResult, columnName);
@@ -34,6 +42,12 @@ public final class RdbmsRangeSplitWrap {
         return wrapRange(rangeStr, columnName, "", null);
     }
 
+    /**
+     * 封装范围数，即将得出切片数，加上sql如 id> 1000 and id <= 2000
+     * @param rangeResult
+     * @param columnName
+     * @return
+     */
     public static List<String> wrapRange(BigInteger[] rangeResult, String columnName) {
         String[] rangeStr = new String[rangeResult.length];
         for (int i = 0, len = rangeResult.length; i < len; i++) {

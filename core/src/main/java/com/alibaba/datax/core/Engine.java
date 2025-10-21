@@ -37,6 +37,7 @@ public class Engine {
     private static String RUNTIME_MODE;
 
     /* check job model (job/task) first */
+    //3.启动方法
     public void start(Configuration allConf) {
 
         // 绑定column转换信息
@@ -83,6 +84,7 @@ public class Engine {
         //初始化PerfTrace
         PerfTrace perfTrace = PerfTrace.getInstance(isJob, instanceId, taskGroupId, traceEnable);
         perfTrace.setJobInfo(jobInfoConfig,perfReportEnable,channelNumber);
+        //容器启动
         container.start();
 
     }
@@ -113,6 +115,7 @@ public class Engine {
         return configuration;
     }
 
+    //2.入口方法
     public static void entry(final String[] args) throws Throwable {
         Options options = new Options();
         options.addOption("job", true, "Job config.");
@@ -195,6 +198,7 @@ public class Engine {
         return -1;
     }
 
+    //1.main方法
     public static void main(String[] args) throws Exception {
         int exitCode = 0;
         try {

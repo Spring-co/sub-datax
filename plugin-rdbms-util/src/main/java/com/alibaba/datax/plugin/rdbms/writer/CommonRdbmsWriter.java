@@ -352,8 +352,10 @@ public class CommonRdbmsWriter {
                 connection.setAutoCommit(false);
                 preparedStatement = connection
                         .prepareStatement(this.writeRecordSql);
+                LOG.info("预声明写入SQL：{}",this.writeRecordSql);
 
                 for (Record record : buffer) {
+                    //填充预处理申明
                     preparedStatement = fillPreparedStatement(
                             preparedStatement, record);
                     preparedStatement.addBatch();
@@ -542,6 +544,17 @@ public class CommonRdbmsWriter {
                         preparedStatement.setString(columnIndex + 1, column.asString());
                     }
                     break;
+                case Types.OTHER://所有其它类型都可以拿String来处理
+                    if (this.dataBaseType == DataBaseType.PostgreSQL || this.dataBaseType == DataBaseType.KingbaseES){
+                        if (typeName.equalsIgnoreCase("geometry")){
+                            LOG.info("填充geometry列：{}",column.asString());
+                            //当字符串处理，实际写入时再替换
+                            preparedStatement.setString(columnIndex+1,column.asString());
+                        }else {
+                            throw DataXException.asDataXException(DBUtilErrorCode.UNSUPPORTED_TYPE,String.format("DataX 不支持的类型：%s。",typeName));
+                        }
+                    }
+                    break;
                 default:
                     throw DataXException
                             .asDataXException(
@@ -558,6 +571,9 @@ public class CommonRdbmsWriter {
             return preparedStatement;
         }
 
+        /**
+         * 写入SQL处理：可能涉及转换
+         */
         private void calcWriteRecordSql() {
             if (!VALUE_HOLDER.equals(calcValueHolder(""))) {
                 List<String> valueHolders = new ArrayList<String>(columnNumber);

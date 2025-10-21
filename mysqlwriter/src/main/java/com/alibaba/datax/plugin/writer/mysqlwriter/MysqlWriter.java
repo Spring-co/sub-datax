@@ -39,6 +39,7 @@ public class MysqlWriter extends Writer {
             this.commonRdbmsWriterJob.prepare(this.originalConfig);
         }
 
+        //writer切分
         @Override
         public List<Configuration> split(int mandatoryNumber) {
             return this.commonRdbmsWriterJob.split(this.originalConfig, mandatoryNumber);

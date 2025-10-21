@@ -42,18 +42,21 @@ public class ReaderRunner extends AbstractRunner implements Runnable {
             LOG.debug("task reader starts to do init ...");
             PerfRecord initPerfRecord = new PerfRecord(getTaskGroupId(), getTaskId(), PerfRecord.PHASE.READ_TASK_INIT);
             initPerfRecord.start();
+            //todo 读插件Task初始化
             taskReader.init();
             initPerfRecord.end();
 
             LOG.debug("task reader starts to do prepare ...");
             PerfRecord preparePerfRecord = new PerfRecord(getTaskGroupId(), getTaskId(), PerfRecord.PHASE.READ_TASK_PREPARE);
             preparePerfRecord.start();
+            //todo 读插件Task-预处理
             taskReader.prepare();
             preparePerfRecord.end();
 
             LOG.debug("task reader starts to read ...");
             PerfRecord dataPerfRecord = new PerfRecord(getTaskGroupId(), getTaskId(), PerfRecord.PHASE.READ_TASK_DATA);
             dataPerfRecord.start();
+            //todo 读插件Task-开始读
             taskReader.startRead(recordSender);
             recordSender.terminate();
 
@@ -64,6 +67,7 @@ public class ReaderRunner extends AbstractRunner implements Runnable {
             LOG.debug("task reader starts to do post ...");
             PerfRecord postPerfRecord = new PerfRecord(getTaskGroupId(), getTaskId(), PerfRecord.PHASE.READ_TASK_POST);
             postPerfRecord.start();
+            //todo 读插件Task-读后处理
             taskReader.post();
             postPerfRecord.end();
             // automatic flush

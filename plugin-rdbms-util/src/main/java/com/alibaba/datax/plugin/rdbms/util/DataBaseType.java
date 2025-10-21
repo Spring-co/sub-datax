@@ -26,6 +26,7 @@ public enum DataBaseType {
     OceanBase("oceanbase", "com.alipay.oceanbase.jdbc.Driver"),
     StarRocks("starrocks", "com.mysql.jdbc.Driver"),
     GaussDB("gaussdb", "org.opengauss.Driver"),
+    DM("dm","dm.jdbc.driver.DmDriver"),
     Databend("databend", "com.databend.jdbc.DatabendDriver");
 
     private String typeName;
@@ -73,6 +74,8 @@ public enum DataBaseType {
             case StarRocks:
                 break;
             case GaussDB:
+                break;
+            case DM:
                 break;
             default:
                 throw DataXException.asDataXException(DBUtilErrorCode.UNSUPPORTED_TYPE, "unsupported database type.");
@@ -137,6 +140,8 @@ public enum DataBaseType {
                 break;
             case GaussDB:
                 break;
+            case DM:
+                break;
             default:
                 throw DataXException.asDataXException(DBUtilErrorCode.UNSUPPORTED_TYPE, "unsupported database type.");
         }
@@ -162,8 +167,8 @@ public enum DataBaseType {
             case DB2:
             case PostgreSQL:
             case KingbaseES:
+            case DM:
             case Oscar:
-                break;
             case GaussDB:
                 break;
             default:
@@ -189,6 +194,7 @@ public enum DataBaseType {
             case DB2:
             case PostgreSQL:
             case KingbaseES:
+            case DM:
             case Oscar:
                 break;
             case GaussDB:
@@ -208,17 +214,12 @@ public enum DataBaseType {
                 result = "`" + tableName.replace("`", "``") + "`";
                 break;
             case Oracle:
-                break;
+            case DM:
             case SQLServer:
-                break;
             case DB2:
-                break;
             case PostgreSQL:
-                break;
             case KingbaseES:
-                break;
             case Oscar:
-                break;
             case GaussDB:
                 break;
             default:

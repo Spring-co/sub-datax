@@ -567,6 +567,10 @@ public final class DBUtil {
             ResultSetMetaData rsMetaData = rs.getMetaData();
             for (int i = 0, len = rsMetaData.getColumnCount(); i < len; i++) {
 
+                LOG.info("Datax-Writer获取字段元数据信息，字段名：{}、字段类型：{}、字段类型名称：{}",
+                        rsMetaData.getColumnName(i + 1),
+                        rsMetaData.getColumnType(i + 1),
+                        rsMetaData.getColumnTypeName(i + 1));
                 columnMetaData.getLeft().add(rsMetaData.getColumnName(i + 1));
                 columnMetaData.getMiddle().add(rsMetaData.getColumnType(i + 1));
                 columnMetaData.getRight().add(

@@ -11,6 +11,13 @@ import java.util.*;
  */
 public final class RangeSplitUtil {
 
+    /**
+     * String 类型主键切分，实际也是先将string转为bigint ，再使用bigint的切分逻辑，切分后再还原
+     * @param left
+     * @param right
+     * @param expectSliceNumber
+     * @return
+     */
     public static String[] doAsciiStringSplit(String left, String right, int expectSliceNumber) {
         int radix = 128;
 
@@ -40,6 +47,13 @@ public final class RangeSplitUtil {
         return returnResult;
     }
 
+    /**
+     * 长整形切分
+     * @param left
+     * @param right
+     * @param expectSliceNumber
+     * @return
+     */
     public static BigInteger[] doBigIntegerSplit(BigInteger left, BigInteger right, int expectSliceNumber) {
         if (expectSliceNumber < 1) {
             throw new IllegalArgumentException(String.format(
@@ -61,10 +75,12 @@ public final class RangeSplitUtil {
                 right = temp;
             }
 
-            //left < right
+            //left < right 计算r-l，得出差
             BigInteger endAndStartGap = right.subtract(left);
 
+            //差值除期望切分数，得出商，即每个期望切分数的数量
             BigInteger step = endAndStartGap.divide(BigInteger.valueOf(expectSliceNumber));
+            //差值除期望切分数，得出余数
             BigInteger remainder = endAndStartGap.remainder(BigInteger.valueOf(expectSliceNumber));
 
             //remainder 不可能超过expectSliceNumber,所以不需要检查remainder的 Integer 的范围
@@ -74,6 +90,8 @@ public final class RangeSplitUtil {
                 expectSliceNumber = remainder.intValue();
             }
 
+            //定义结果范围数据，即left-right中每个切分数的数据范围，数组长度为期望切分数+1，下标0为left ，下标末尾为right，
+            // 遍历期望切分数从下标1开始到切分数且<切分数为止，来设置每个下标的数据范围，然后范围切片数组
             BigInteger[] result = new BigInteger[expectSliceNumber + 1];
             result[0] = left;
             result[expectSliceNumber] = right;

@@ -110,12 +110,15 @@ public class JobContainer extends AbstractContainer {
                 this.preHandle();
 
                 LOG.debug("jobContainer starts to do init ...");
+                //todo 重点方法之-初始化：reader和writer
                 this.init();
                 LOG.info("jobContainer starts to do prepare ...");
                 this.prepare();
                 LOG.info("jobContainer starts to do split ...");
+                //todo 重点方法之-作业切分
                 this.totalStage = this.split();
                 LOG.info("jobContainer starts to do schedule ...");
+                //todo 重点方法之-调度
                 this.schedule();
                 LOG.debug("jobContainer starts to do post ...");
                 this.post();
@@ -384,15 +387,18 @@ public class JobContainer extends AbstractContainer {
      * 然后，为避免顺序给读写端带来长尾影响，将整合的结果shuffler掉
      */
     private int split() {
+        //判断channel数（并发数）
         this.adjustChannelNumber();
 
         if (this.needChannelNumber <= 0) {
             this.needChannelNumber = 1;
         }
 
+        //根据channel并发数切分reader的task数（结果或许是每个task的查询查询，如select * from t1 where id >= 1 <=10000;）
         List<Configuration> readerTaskConfigs = this
                 .doReaderSplit(this.needChannelNumber);
         int taskNumber = readerTaskConfigs.size();
+        //writer根据reader的task数切分，保证r-w 1:1
         List<Configuration> writerTaskConfigs = this
                 .doWriterSplit(taskNumber);
 
@@ -413,6 +419,9 @@ public class JobContainer extends AbstractContainer {
         return contentConfig.size();
     }
 
+    /**
+     * 判断并发数
+     */
     private void adjustChannelNumber() {
         int needChannelNumberByByte = Integer.MAX_VALUE;
         int needChannelNumberByRecord = Integer.MAX_VALUE;
@@ -420,6 +429,7 @@ public class JobContainer extends AbstractContainer {
         boolean isByteLimit = (this.configuration.getInt(
                 CoreConstant.DATAX_JOB_SETTING_SPEED_BYTE, 0) > 0);
         if (isByteLimit) {
+            //默认全局字节数限制10M
             long globalLimitedByteSpeed = this.configuration.getInt(
                     CoreConstant.DATAX_JOB_SETTING_SPEED_BYTE, 10 * 1024 * 1024);
 
@@ -442,6 +452,7 @@ public class JobContainer extends AbstractContainer {
         boolean isRecordLimit = (this.configuration.getInt(
                 CoreConstant.DATAX_JOB_SETTING_SPEED_RECORD, 0)) > 0;
         if (isRecordLimit) {
+            //默认全局记录数限制：10万条
             long globalLimitedRecordSpeed = this.configuration.getInt(
                     CoreConstant.DATAX_JOB_SETTING_SPEED_RECORD, 100000);
 
@@ -493,11 +504,13 @@ public class JobContainer extends AbstractContainer {
         /**
          * 这里的全局speed和每个channel的速度设置为B/s
          */
+        //默认每组并发数5，
         int channelsPerTaskGroup = this.configuration.getInt(
                 CoreConstant.DATAX_CORE_CONTAINER_TASKGROUP_CHANNEL, 5);
         int taskNumber = this.configuration.getList(
                 CoreConstant.DATAX_JOB_CONTENT).size();
 
+        //将任务并发数与拆分后的任务数进行比较，取两者最小，保证实际并发数不能大于任务数，避免浪费。
         this.needChannelNumber = Math.min(this.needChannelNumber, taskNumber);
         PerfTrace.getInstance().setChannelNumber(needChannelNumber);
 
@@ -513,6 +526,7 @@ public class JobContainer extends AbstractContainer {
         ExecuteMode executeMode = null;
         AbstractScheduler scheduler;
         try {
+            //此处默认都是单机
         	executeMode = ExecuteMode.STANDALONE;
             scheduler = initStandaloneScheduler(this.configuration);
 
@@ -531,7 +545,7 @@ public class JobContainer extends AbstractContainer {
             LOG.info("Running by {} Mode.", executeMode);
 
             this.startTransferTimeStamp = System.currentTimeMillis();
-
+            //todo 核心调度，开始调度每个TaskGroup
             scheduler.schedule(taskGroupConfigs);
 
             this.endTransferTimeStamp = System.currentTimeMillis();
@@ -729,6 +743,7 @@ public class JobContainer extends AbstractContainer {
     private List<Configuration> doReaderSplit(int adviceNumber) {
         classLoaderSwapper.setCurrentThreadClassLoader(LoadUtil.getJarLoader(
                 PluginType.READER, this.readerPluginName));
+        //reader的切分的task数量
         List<Configuration> readerSlicesConfigs =
                 this.jobReader.split(adviceNumber);
         if (readerSlicesConfigs == null || readerSlicesConfigs.size() <= 0) {

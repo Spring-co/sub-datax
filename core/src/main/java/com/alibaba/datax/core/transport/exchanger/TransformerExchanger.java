@@ -50,6 +50,11 @@ public abstract class TransformerExchanger {
     }
 
 
+    /**
+     * 转换
+     * @param record
+     * @return
+     */
     public Record doTransformer(Record record) {
         if (transformerExecs == null || transformerExecs.size() == 0) {
             return record;
@@ -83,6 +88,7 @@ public abstract class TransformerExchanger {
             }
 
             try {
+                //todo 转换操作，应该是转换为writer可用的record（如 源表的a列转换为目标表的b列）
                 result = transformerInfoExec.getTransformer().evaluate(result, transformerInfoExec.gettContext(), transformerInfoExec.getFinalParas());
             } catch (Exception e) {
                 errorMsg = String.format("transformer(%s) has Exception(%s)", transformerInfoExec.getTransformerName(),

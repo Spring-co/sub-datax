@@ -32,6 +32,12 @@ public class SingleTableSplitUtil {
     private SingleTableSplitUtil() {
     }
 
+    /**
+     * 切分单表
+     * @param configuration 配置
+     * @param adviceNum 建议切分数量
+     * @return
+     */
     public static List<Configuration> splitSingleTable(
             Configuration configuration, int adviceNum) {
         List<Configuration> pluginParams = new ArrayList<Configuration>();
@@ -49,6 +55,7 @@ public class SingleTableSplitUtil {
                     configuration, adviceNum);
             // warn: mysql etc to be added...
         } else {
+            //获取主键范围，最小和最大
             Pair<Object, Object> minMaxPK = getPkRange(configuration);
             if (null == minMaxPK) {
                 throw DataXException.asDataXException(DBUtilErrorCode.ILLEGAL_SPLIT_PK,
@@ -69,11 +76,13 @@ public class SingleTableSplitUtil {
 
             
             if (isStringType) {
+                //string类型主键切分
                 rangeList = RdbmsRangeSplitWrap.splitAndWrap(
                         String.valueOf(minMaxPK.getLeft()),
                         String.valueOf(minMaxPK.getRight()), adviceNum,
                         splitPkName, "'", DATABASE_TYPE);
             } else if (isLongType) {
+                //long类型主键切分
                 rangeList = RdbmsRangeSplitWrap.splitAndWrap(
                         new BigInteger(minMaxPK.getLeft().toString()),
                         new BigInteger(minMaxPK.getRight().toString()),
@@ -86,6 +95,9 @@ public class SingleTableSplitUtil {
         String tempQuerySql;
         List<String> allQuerySql = new ArrayList<String>();
 
+        /**
+         * 根据以分好的切片范围配置task的config（每个task获取自己的切片范围的数据）
+         */
         if (null != rangeList && !rangeList.isEmpty()) {
             for (String range : rangeList) {
                 Configuration tempConfig = configuration.clone();
@@ -143,8 +155,14 @@ public class SingleTableSplitUtil {
         return querySql;
     }
 
+    /**
+     * 获取主键范围
+     * @param configuration
+     * @return
+     */
     @SuppressWarnings("resource")
     private static Pair<Object, Object> getPkRange(Configuration configuration) {
+        //表中主键的最小值和最大值
         String pkRangeSQL = genPKRangeSQL(configuration);
 
         int fetchSize = configuration.getInt(Constant.FETCH_SIZE);
@@ -274,6 +292,11 @@ public class SingleTableSplitUtil {
                 || type == Types.NVARCHAR;
     }
 
+    /**
+     * 生成主键范围的SQL
+     * @param configuration
+     * @return
+     */
     private static String genPKRangeSQL(Configuration configuration) {
 
         String splitPK = configuration.getString(Key.SPLIT_PK).trim();
@@ -299,6 +322,13 @@ public class SingleTableSplitUtil {
         return genPKSql(splitPK, table, where);
     }
 
+    /**
+     * 生成主键SQL：从表中获取最小和最大的主键，
+     * @param splitPK
+     * @param table
+     * @param where
+     * @return
+     */
     public static String genPKSql(String splitPK, String table, String where){
 
         String minMaxTemplate = "SELECT MIN(%s),MAX(%s) FROM %s";

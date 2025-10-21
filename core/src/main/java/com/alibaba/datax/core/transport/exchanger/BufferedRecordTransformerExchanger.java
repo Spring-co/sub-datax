@@ -89,6 +89,7 @@ public class BufferedRecordTransformerExchanger extends TransformerExchanger imp
 
         Validate.notNull(record, "record不能为空.");
 
+        //记录转换
         record = doTransformer(record);
 
         if(record == null){
@@ -102,14 +103,19 @@ public class BufferedRecordTransformerExchanger extends TransformerExchanger imp
 
         boolean isFull = (this.bufferIndex >= this.bufferSize || this.memoryBytes.get() + record.getMemorySize() > this.byteCapacity);
         if (isFull) {
+            //缓冲区达到阈值会刷新
             flush();
         }
 
+        //加入到记录缓冲区，并不是每个发送的，相应缓存区内存也增加
         this.buffer.add(record);
         this.bufferIndex++;
         memoryBytes.addAndGet(record.getMemorySize());
     }
 
+    /**
+     * 刷新缓存区，即一次推送一个缓存区给writer？重置缓冲区状态
+     */
     @Override
     public void flush() {
         if (shutdown) {

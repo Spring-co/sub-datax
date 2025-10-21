@@ -1,12 +1,6 @@
 package com.alibaba.datax.plugin.rdbms.reader;
 
-import com.alibaba.datax.common.element.BoolColumn;
-import com.alibaba.datax.common.element.BytesColumn;
-import com.alibaba.datax.common.element.DateColumn;
-import com.alibaba.datax.common.element.DoubleColumn;
-import com.alibaba.datax.common.element.LongColumn;
-import com.alibaba.datax.common.element.Record;
-import com.alibaba.datax.common.element.StringColumn;
+import com.alibaba.datax.common.element.*;
 import com.alibaba.datax.common.exception.DataXException;
 import com.alibaba.datax.common.plugin.RecordSender;
 import com.alibaba.datax.common.plugin.TaskPluginCollector;
@@ -169,6 +163,13 @@ public class CommonRdbmsReader {
 
         }
 
+        /**
+         * 关系型数据库读取数据
+         * @param readerSliceConfig
+         * @param recordSender
+         * @param taskPluginCollector
+         * @param fetchSize
+         */
         public void startRead(Configuration readerSliceConfig,
                               RecordSender recordSender,
                               TaskPluginCollector taskPluginCollector, int fetchSize) {
@@ -206,6 +207,7 @@ public class CommonRdbmsReader {
                 long lastTime = System.nanoTime();
                 while (rs.next()) {
                     rsNextUsedTime += (System.nanoTime() - lastTime);
+                    //todo 传输一条记录
                     this.transportOneRecord(recordSender, rs,
                             metaData, columnNumber, mandatoryEncoding, taskPluginCollector);
                     lastTime = System.nanoTime();
@@ -230,14 +232,36 @@ public class CommonRdbmsReader {
         public void destroy(Configuration originalConfig) {
             // do nothing
         }
-        
+
+        /**
+         * 运输一条记录，将查询的一条结果集转换要入Writer中的Record，
+         * @param recordSender
+         * @param rs
+         * @param metaData
+         * @param columnNumber
+         * @param mandatoryEncoding
+         * @param taskPluginCollector
+         * @return
+         */
         protected Record transportOneRecord(RecordSender recordSender, ResultSet rs, 
                 ResultSetMetaData metaData, int columnNumber, String mandatoryEncoding, 
                 TaskPluginCollector taskPluginCollector) {
+            //构建Record，并使用RecordSender发送到Writer
             Record record = buildRecord(recordSender,rs,metaData,columnNumber,mandatoryEncoding,taskPluginCollector); 
             recordSender.sendToWriter(record);
             return record;
         }
+
+        /**
+         * 构建单条记录：这个过程应该是将Reader数据库字段类型转为Datax字段类型
+         * @param recordSender
+         * @param rs
+         * @param metaData
+         * @param columnNumber
+         * @param mandatoryEncoding
+         * @param taskPluginCollector
+         * @return
+         */
         protected Record buildRecord(RecordSender recordSender,ResultSet rs, ResultSetMetaData metaData, int columnNumber, String mandatoryEncoding,
         		TaskPluginCollector taskPluginCollector) {
         	Record record = recordSender.createRecord();
@@ -316,13 +340,34 @@ public class CommonRdbmsReader {
                         record.addColumn(new BoolColumn(rs.getBoolean(i)));
                         break;
 
+                    case Types.OTHER://其它类型1111都当字符串处理，比如空间字段类型geometry
+                        String columnTypeName = metaData.getColumnTypeName(i);
+                        // 原类型映射逻辑中添加
+                        if (columnTypeName.equalsIgnoreCase("geometry")) {
+                            // 通过JDBC的getString()获取WKT字符串
+                            StringColumn column = new StringColumn(rs.getString(i));
+                            LOG.info("获取到geometry列的WKT字符串：{}",column);
+                            record.addColumn(column);
+                        } else {
+                            // 原有其他类型处理逻辑
+                            throw DataXException
+                                    .asDataXException(
+                                            DBUtilErrorCode.UNSUPPORTED_TYPE,
+                                            String.format("DataX暂不支持数据库读取这种字段类型，字段名称：[%s],字段类型名称：[%s]",
+                                                    metaData.getColumnName(i),
+                                                    metaData.getColumnTypeName(i)));
+                        }
+                        //record.addColumn(new StringColumn(rs.getString(i)));
+                        break;
                     case Types.NULL:
                         String stringData = null;
                         if(rs.getObject(i) != null) {
                             stringData = rs.getObject(i).toString();
                         }
+
                         record.addColumn(new StringColumn(stringData));
                         break;
+
 
                     default:
                         throw DataXException

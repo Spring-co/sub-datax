@@ -17,6 +17,12 @@ public class ReplaceTransformer extends Transformer {
         setTransformerName("dx_replace");
     }
 
+    /**
+     * Transformer 的转换，应该是转换为Writer中可用的记录类型，每个列都会调用？
+     * @param record 行记录，UDF进行record的处理后，更新相应的record
+     * @param paras  transformer函数参数
+     * @return
+     */
     @Override
     public Record evaluate(Record record, Object... paras) {
 

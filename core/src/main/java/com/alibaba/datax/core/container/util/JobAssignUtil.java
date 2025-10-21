@@ -26,6 +26,7 @@ public final class JobAssignUtil {
         Validate.isTrue(channelNumber > 0 && channelsPerTaskGroup > 0,
                 "每个channel的平均task数[averTaskPerChannel]，channel数目[channelNumber]，每个taskGroup的平均channel数[channelsPerTaskGroup]都应该为正数");
 
+        //作业并发数/每组并发数=向上取整-得出任务总数
         int taskGroupNumber = (int) Math.ceil(1.0 * channelNumber / channelsPerTaskGroup);
 
         Configuration aTaskConfig = contentConfig.get(0);

@@ -29,6 +29,9 @@ public class WriterRunner extends AbstractRunner implements Runnable {
         super(abstractTaskPlugin);
     }
 
+    /**
+     * Writer的核心写入流程
+     */
     @Override
     public void run() {
         Validate.isTrue(this.recordReceiver != null);

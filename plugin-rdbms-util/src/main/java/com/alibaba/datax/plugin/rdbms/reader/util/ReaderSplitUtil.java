@@ -17,6 +17,12 @@ public final class ReaderSplitUtil {
     private static final Logger LOG = LoggerFactory
             .getLogger(ReaderSplitUtil.class);
 
+    /**
+     * 关系型数据库根据并发数切分作业
+     * @param originalSliceConfig
+     * @param adviceNumber
+     * @return
+     */
     public static List<Configuration> doSplit(
             Configuration originalSliceConfig, int adviceNumber) {
         boolean isTableMode = originalSliceConfig.getBool(Constant.IS_TABLE_MODE).booleanValue();
@@ -35,6 +41,7 @@ public final class ReaderSplitUtil {
 
         List<Configuration> splittedConfigs = new ArrayList<Configuration>();
 
+        //遍历链接列表
         for (int i = 0, len = conns.size(); i < len; i++) {
             Configuration sliceConfig = originalSliceConfig.clone();
 
@@ -156,6 +163,13 @@ public final class ReaderSplitUtil {
         return queryConfig;
     }
 
+    /**
+     * 计算每张表的切分数 并发数/表数 =向上取整-每张表要切分的数量
+     * （即要满足并发，每张表要切分的数量，如5个并发一张表，需将单张表切分数量为5个来保证5个并发）
+     * @param adviceNumber
+     * @param tableNumber
+     * @return
+     */
     private static int calculateEachTableShouldSplittedNumber(int adviceNumber,
                                                               int tableNumber) {
         double tempNum = 1.0 * adviceNumber / tableNumber;

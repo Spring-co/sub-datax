@@ -68,6 +68,10 @@ public class MemoryChannel extends Channel {
 		}
 	}
 
+	/**
+	 * 推送记录到阻塞队列（数组），此处加了锁，防止内存溢出？
+	 * @param rs
+	 */
 	@Override
 	protected void doPushAll(Collection<Record> rs) {
 		try {

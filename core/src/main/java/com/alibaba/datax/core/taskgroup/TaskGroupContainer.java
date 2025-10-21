@@ -89,6 +89,9 @@ public class TaskGroupContainer extends AbstractContainer {
         return taskGroupId;
     }
 
+    /**
+     * 任务组的核心线程启动方法：TaskContainer主要是对任务进行初始化、并控制执行的顺序（如：reader -> transfromer -> writer）
+     */
     @Override
     public void start() {
         try {
@@ -225,8 +228,11 @@ public class TaskGroupContainer extends AbstractContainer {
                         }
                     }
                     Configuration taskConfigForRun = taskMaxRetryTimes > 1 ? taskConfig.clone() : taskConfig;
+                    //初始化任务处理器
                 	TaskExecutor taskExecutor = new TaskExecutor(taskConfigForRun, attemptCount);
                     taskStartTimeMap.put(taskId, System.currentTimeMillis());
+
+                    //todo 核心方法-启动任务
                 	taskExecutor.doStart();
 
                     iterator.remove();
@@ -378,6 +384,11 @@ public class TaskGroupContainer extends AbstractContainer {
          */
         private Communication taskCommunication;
 
+        /**
+         * 任务处理器构造：创建线程 reader --> transformer -->writer
+         * @param taskConf
+         * @param attemptCount
+         */
         public TaskExecutor(Configuration taskConf, int attemptCount) {
             // 获取该taskExecutor的配置
             this.taskConfig = taskConf;
@@ -402,7 +413,7 @@ public class TaskGroupContainer extends AbstractContainer {
             this.channel.setCommunication(this.taskCommunication);
 
             /**
-             * 获取transformer的参数
+             * 获取transformer的参数，主要是根据任务参数构建转换器，用于
              */
 
             List<TransformerExecution> transformerInfoExecs = TransformerUtil.buildTransformerInfo(taskConfig);
@@ -434,6 +445,9 @@ public class TaskGroupContainer extends AbstractContainer {
                             CoreConstant.JOB_READER_NAME)));
         }
 
+        /**
+         * 任务组容器启动任务，开始干活...先启动w再启r
+         */
         public void doStart() {
             this.writerThread.start();
 

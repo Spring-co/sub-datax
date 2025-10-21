@@ -108,6 +108,15 @@ public final class WriterUtil {
         }
     }
 
+    /**
+     * 这里应该也可以做文章
+     * @param columnHolders
+     * @param valueHolders
+     * @param writeMode
+     * @param dataBaseType
+     * @param forceUseUpdate
+     * @return
+     */
     public static String getWriteTemplate(List<String> columnHolders, List<String> valueHolders, String writeMode, DataBaseType dataBaseType, boolean forceUseUpdate) {
         boolean isWriteModeLegal = writeMode.trim().toLowerCase().startsWith("insert")
                 || writeMode.trim().toLowerCase().startsWith("replace")

@@ -63,7 +63,7 @@ public class PostgresqlWriter extends Writer {
 		public void init() {
 			this.writerSliceConfig = super.getPluginJobConf();
 			this.commonRdbmsWriterSlave = new CommonRdbmsWriter.Task(DATABASE_TYPE){
-				@Override
+				@Override //calcValueHolder 可理解为指明字段类型
 				public String calcValueHolder(String columnType){
 					if("serial".equalsIgnoreCase(columnType)){
 						return "?::int";
@@ -71,6 +71,9 @@ public class PostgresqlWriter extends Writer {
 						return "?::int8";
 					}else if("bit".equalsIgnoreCase(columnType)){
 						return "?::bit varying";
+					}else if ("geometry".equalsIgnoreCase(columnType)){
+						return "?::geometry";
+						//return "ST_GeomFromText(?)";
 					}
 					return "?::" + columnType;
 				}

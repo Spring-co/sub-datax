@@ -20,11 +20,17 @@ public abstract class ProcessInnerScheduler extends AbstractScheduler {
         super(containerCommunicator);
     }
 
+    /**
+     * 启动所有的任务组
+     * @param configurations
+     */
     @Override
     public void startAllTaskGroup(List<Configuration> configurations) {
+        //创建固定线程数量的任务组线程池，此处数量为任务组数，用来并发执行不同的TaskGroup
         this.taskGroupContainerExecutorService = Executors
                 .newFixedThreadPool(configurations.size());
 
+        //遍历任务组、执行每个任务组的run方法，
         for (Configuration taskGroupConfiguration : configurations) {
             TaskGroupContainerRunner taskGroupContainerRunner = newTaskGroupContainerRunner(taskGroupConfiguration);
             this.taskGroupContainerExecutorService.execute(taskGroupContainerRunner);
@@ -50,6 +56,11 @@ public abstract class ProcessInnerScheduler extends AbstractScheduler {
     }
 
 
+    /**
+     * 创建任务组容器执行者
+     * @param configuration
+     * @return
+     */
     private TaskGroupContainerRunner newTaskGroupContainerRunner(
             Configuration configuration) {
         TaskGroupContainer taskGroupContainer = new TaskGroupContainer(configuration);

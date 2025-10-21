@@ -33,6 +33,10 @@ public abstract class AbstractScheduler {
         this.containerCommunicator = containerCommunicator;
     }
 
+    /**
+     * 调度任务组
+     * @param configurations
+     */
     public void schedule(List<Configuration> configurations) {
         Validate.notNull(configurations,
                 "scheduler配置不能为空");
@@ -52,6 +56,7 @@ public abstract class AbstractScheduler {
         this.containerCommunicator.registerCommunication(configurations);
 
         int totalTasks = calculateTaskCount(configurations);
+        //todo 核心启动任务组
         startAllTaskGroup(configurations);
 
         Communication lastJobContainerCommunication = new Communication();
